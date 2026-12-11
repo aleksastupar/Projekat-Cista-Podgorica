@@ -1,0 +1,1 @@
+"""Automatizovane provjere portala."""

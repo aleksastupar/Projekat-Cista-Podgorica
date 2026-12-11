@@ -1,0 +1,33 @@
+﻿grupa_id,grupa,zapisi,godine_evidentirane,otpad_m3,trosak_eur,rezultat,prioritet,ids
+terminal,Carinski terminal i prilaz,6,3,4530,68585.30,92.5000,visoki,2023-01;2024-01;2024-02;2024-03;2024-04;2025-14
+city,City kvart – bivša fabrika Radoje Dakić,3,2,3780,52279.80,71.9670,visoki,2023-14;2025-12;2025-22
+duvanski,Novi Duvanski kombinat i okolina,2,2,3250,43789.20,63.6412,srednji,2023-13;2025-16
+kakaricka,Kakaricka gora,4,4,1850,26101.55,58.0308,srednji,2022-09;2023-15;2024-07;2025-06
+cedis,CEDIS i željeznička pruga,4,3,2100,26480.45,53.4007,srednji,2022-06;2023-09;2023-16;2025-15
+stocna,Stočna pijaca i okolina,6,2,2080,34927.30,48.1431,srednji,2023-12;2023-17;2024-05;2024-11;2024-14;2024-15
+dekar,Dekar pumpa i okolina,5,4,1000,15132.27,45.4502,srednji,2022-01;2022-12;2023-07;2024-08;2025-17
+nadzor,Građevinski nadzor,4,4,1070,11865.30,45.2702,srednji,2022-02;2023-10;2024-10;2025-08
+azil,Azil i okolina,3,3,1010,16901.70,38.5766,niži,2022-10;2024-13;2025-21
+grbavci,Grbavci,4,2,1110,14708.98,31.5409,niži,2022-14;2022-15;2022-16;2025-04
+radonjic,Bulevar vojvode Stanka Radonjića,3,3,510,9172.69,30.8040,niži,2022-05;2024-09;2025-03
+konik,Konik i područje Njemačke donacije,5,2,980,16935.69,30.7554,niži,2022-07;2022-08;2023-02;2023-06;2023-08
+dajbabe,Dajbabe,3,2,930,11909.90,28.7379,niži,2023-04;2023-05;2025-05
+jumbo,Jumbo i okolina,2,2,660,10652.90,25.3912,niži,2023-18;2025-10
+zlatica,Stara Zlatica,1,1,400,6887.10,13.9233,niži,2022-18
+kamionska,Kamionska pijaca,1,1,420,5581.75,13.7634,niži,2024-12
+donja_gorica,Donja Gorica,2,1,370,6719.20,13.5433,niži,2025-01;2025-13
+zabjelo,Stadion FK Zabjelo,1,1,300,4187.20,12.0323,niži,2022-11
+aerodrom,Prilaz aerodromu Špiro Mugoša,1,1,200,3629.00,10.7657,niži,2025-18
+dom_starih,Dom starih – Stari Aerodrom,1,1,200,3629.00,10.7657,niži,2024-16
+pozari_cemovsko,Protivpožarni putevi – Ćemovsko polje,1,1,140,4757.80,10.4327,niži,2023-11
+beri,Beri,2,1,170,3211.70,10.3129,niži,2025-09;2025-19
+donji_kokoti,Donji Kokoti,1,1,170,2439.60,10.0878,niži,2022-13
+gornji_kokoti,Stari put za Gornje Kokote,1,1,140,2794.00,9.8600,niži,2025-07
+zukov,Bulevar Georgija Žukova,1,1,110,2256.10,9.3720,niži,2025-20
+bolje_sestre,Put ka vodoizvorištu Bolje sestre,1,1,100,1972.30,9.1789,niži,2023-03
+farmaci,Farmaci,1,1,80,1155.60,8.7200,niži,2022-17
+gornja_gorica,Gornja Gorica,1,1,30,659.30,8.0234,niži,2025-11
+medun,Muzej Marko Miljanov – Medun,1,1,20,798.22,7.9535,niži,2022-03
+krivi,Krivi most,1,1,20,310.30,7.8112,niži,2024-06
+pozari_nepoznato,Protivpožarni putevi – neodređeno područje,1,1,300,6593.00,,neodređeno,2025-02
+toranj,Kontrolni toranj – neodređeno,1,1,100,1498.40,,neodređeno,2022-04

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: cista-podgorica
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m portal.database && gunicorn --bind 0.0.0.0:$PORT --workers 2 'portal.app:create_app()'
+    healthCheckPath: /health
+    autoDeployTrigger: "off"

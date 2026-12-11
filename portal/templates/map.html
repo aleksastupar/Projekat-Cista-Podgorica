@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "components.html" import period_fields, heading %}
+{% block title %}Mapa sanacija · Čista Podgorica{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block content %}
+<div class="shell page map-page">
+  {{ heading("Mapa sanacija", "Istražite geografske orijentire iz evidencije i istorijska žarišta u izabranom periodu.", "GEOGRAFSKI PREGLED") }}
+  <div class="map-toolbar">
+    <form id="map-period" class="filter-fields" method="get" data-api="{{ url_for('api_map') }}">
+      {{ period_fields(available, payload.years) }}
+      <button class="button primary" type="submit">Primijeni period</button>
+    </form>
+    <fieldset class="map-controls"><legend class="sr-only">Slojevi i animacija mape</legend>
+      <label class="toggle"><input type="checkbox" id="show-records" checked> <span>Sanacije</span></label>
+      <label class="toggle"><input type="checkbox" id="show-hotspots" checked> <span>Žarišta</span></label>
+      <label class="toggle"><input type="checkbox" id="pause-motion"> <span id="motion-label">Zaustavi talase</span></label>
+    </fieldset>
+  </div>
+  <p id="map-filter-status" class="map-status subtle" role="status"></p>
+  <div class="map-layout">
+    <section class="map-card" aria-label="Interaktivna mapa">
+      <div class="map-top"><span><span class="live-dot" aria-hidden="true"></span> Podgorica i okolina</span><button id="fit-map" class="text-link" type="button">Prikaži sve tačke</button></div>
+      <p class="sr-only" id="map-keys">Koristite tabulator za fokus markera. Otvorite detalje tipkom Enter ili razmaknicom. Mapa se može pomjerati strelicama, a zumirati tipkama plus i minus. Tačku možete izabrati i u listi ispod mape.</p>
+      <div id="leaflet-map" class="leaflet-frame" role="region" aria-label="Mapa orijentira i žarišta" aria-describedby="map-keys"></div>
+      <p id="tile-status" class="tile-status" role="status" hidden>Kartografska podloga nije dostupna. Slojevi orijentira i lista tačaka ostaju dostupni.</p>
+      <div class="map-bottom"><label for="point-list">Otvori tačku iz liste</label><select id="point-list"><option value="">Izaberite tačku</option></select></div>
+      <noscript><p class="tile-status">Interaktivna mapa zahtijeva JavaScript. Ispod je dostupna lista zapisa bez orijentira, a kompletni zapisi su u <a href="{{ url_for('records_page', **period_args(payload.years)) }}">evidenciji</a>.</p></noscript>
+    </section>
+    <aside class="map-aside">
+      <section class="panel map-summary">
+        <p class="kicker">OBUHVAT · <span id="map-period-label">{{ payload.years | period_label }}</span></p>
+        <h2><span id="map-covered">{{ payload.coverage.mapped_records }}</span><span class="subtle"> / <span id="map-total">{{ payload.coverage.total_records }}</span></span></h2>
+        <p class="subtle">Zapisi sa orijentirima</p>
+        <div class="coverage-track" aria-hidden="true"><span id="map-progress"></span></div>
+        <ul class="coverage-list"><li><span>Parovi koordinata</span><strong id="map-pairs">{{ payload.coverage.coordinate_pairs }}</strong></li><li><span>Rangirane grupe na mapi</span><strong id="map-ranked">{{ payload.coverage.mapped_groups }} / {{ payload.coverage.ranked_groups }}</strong></li></ul>
+        <a class="text-link" href="#bez-orijentira">Zapisi bez orijentira <span aria-hidden="true">↓</span></a>
+      </section>
+      <section class="panel map-legend">
+        <h2>Legenda mape</h2>
+        <div class="legend-record"><span class="blue-sample" aria-hidden="true"></span><span><strong>Sanacije</strong><small>Veći krug označava veću zbirnu količinu na istom orijentiru.</small></span></div>
+        <p class="legend-title">Istorijski prioritet</p>
+        <ul class="legend-list">
+          <li><span class="ring-sample high" aria-hidden="true"></span><span>Visoki</span><strong>I ≥ 70</strong></li>
+          <li><span class="ring-sample medium" aria-hidden="true"></span><span>Srednji</span><strong>40 ≤ I &lt; 70</strong></li>
+          <li><span class="ring-sample low" aria-hidden="true"></span><span>Niži</span><strong>I &lt; 40</strong></li>
+        </ul>
+        <p class="subtle">Talasi označavaju istorijski prioritet. Njihova veličina je simbolična, bez značenja geografskog radijusa, granice otpada ili trenutne aktivnosti.</p>
+      </section>
+    </aside>
+  </div>
+  <section class="section" id="bez-orijentira">
+    <div class="section-line compact">
+      <div><h2>Bez geografskog orijentira</h2><p class="subtle"><span id="map-unmapped">{{ payload.coverage.unmapped_records }}</span> zapisa bez utvrđenih koordinata u periodu.</p></div>
+      <a class="button secondary" id="ranking-link" href="{{ url_for('hotspots', **period_args(payload.years)) }}">Rangiranje istog perioda <span aria-hidden="true">↗</span></a>
+    </div>
+    <details class="panel map-details">
+      <summary>Zapisi bez orijentira</summary>
+      <p id="unmapped-records-empty"{% if payload.unmapped_records %} hidden{% endif %}>Svi zapisi u izabranom periodu imaju orijentir.</p>
+      <div id="unmapped-records-table" class="table-scroll" role="region" tabindex="0" aria-label="Zapisi bez orijentira"{% if not payload.unmapped_records %} hidden{% endif %}>
+        <table><thead><tr><th scope="col">Zapis</th><th scope="col">Opis iz izvještaja</th><th scope="col" class="numeric">Količina</th><th scope="col" class="numeric">Trošak</th><th scope="col">Izvor</th></tr></thead>
+          <tbody id="unmapped-records">{% for row in payload.unmapped_records %}<tr><th scope="row">{{ row.id }}</th><td>{{ row.description }}</td><td class="numeric">{{ row.waste_m3 | number }} m³</td><td class="numeric">{{ row.cost_eur | number(2) }} €</td><td><a href="{{ row.source.url }}">PDF · str. {{ row.source.printed_page }}</a></td></tr>{% endfor %}</tbody></table>
+      </div>
+    </details>
+    <details class="panel map-details">
+      <summary>Grupe bez talasa na mapi</summary>
+      <p class="subtle">Identifikovane grupe bez geografskog orijentira zadržavaju svoj indeks. Neodređene grupe ulaze u zbirne statistike.</p>
+      <ul id="unmapped-groups" class="missing-groups">
+        {% for entry in payload.unmapped_groups %}<li><a href="{{ url_for('group_detail', group_id=entry.id, **period_args(payload.years)) }}">{{ entry.name }}</a><span>{{ category_labels[entry.category] }}{% if entry.score is not none %} · {{ entry.score | number(2) }}{% endif %}</span></li>{% else %}<li>Nema takvih grupa u izabranom periodu.</li>{% endfor %}
+      </ul>
+    </details>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script type="application/json" id="initial-map-data">{{ payload | tojson }}</script>
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}

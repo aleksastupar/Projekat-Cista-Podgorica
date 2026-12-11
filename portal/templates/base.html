@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="cnr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1724">
+  <meta name="description" content="Mapa, istorijska žarišta i podaci o sanacijama neuređenih odlagališta u Podgorici.">
+  <title>{% block title %}Čista Podgorica{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/ikona.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Preskoči na sadržaj</a>
+<header class="site-header">
+  <div class="shell topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true"><i></i></span><span>Čista <strong>Podgorica</strong></span>
+    </a>
+    <nav aria-label="Glavna navigacija">
+      {% for endpoint, label in [('home','Početna'),('map_page','Mapa'),('hotspots','Žarišta'),('stats_page','Statistika'),('records_page','Podaci'),('sources_page','Izvori')] %}
+        {% set current = page_endpoint == endpoint or (page_endpoint == 'group_detail' and endpoint == 'hotspots') %}
+        <a href="{{ url_for(endpoint) }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a class="about-nav" href="{{ url_for('about') }}"{% if page_endpoint == 'about' %} aria-current="page"{% endif %}>O projektu <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"><i></i></span><span>Čista <strong>Podgorica</strong></span></a><p>Akademski projekat · FIST, III godina</p></div>
+    <div class="footer-links"><a href="{{ url_for('sources_page') }}">Izvori i metodologija</a><a href="{{ url_for('about') }}">O projektu</a></div>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

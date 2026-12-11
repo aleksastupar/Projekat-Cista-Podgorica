@@ -1,0 +1,56 @@
+{% macro period_fields(available, years, prefix='', optional=false) %}
+<label for="{{ prefix }}start">Od godine
+  <select id="{{ prefix }}start" name="{{ prefix }}start">
+    {% if optional %}<option value="">Izaberite</option>{% endif %}
+    {% for year in available %}<option value="{{ year }}"{% if years and year == years[0] %} selected{% endif %}>{{ year }}.</option>{% endfor %}
+  </select>
+</label>
+<label for="{{ prefix }}end">Do godine
+  <select id="{{ prefix }}end" name="{{ prefix }}end">
+    {% if optional %}<option value="">Izaberite</option>{% endif %}
+    {% for year in available %}<option value="{{ year }}"{% if years and year == years[-1] %} selected{% endif %}>{{ year }}.</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro badge(key, labels) %}
+<span class="badge {{ key }}"><span class="category-dot" aria-hidden="true"></span>{{ labels[key] }}</span>
+{% endmacro %}
+
+{% macro record_table(records, group_links=true, show_reference=false) %}
+<div class="table-scroll" role="region" aria-label="Zapisi sanacija" tabindex="0">
+  <table>
+    <caption class="sr-only">Zapisi iz godišnjih izvještaja</caption>
+    <thead><tr><th scope="col">Zapis</th><th scope="col">Opis iz izvještaja</th>{% if group_links %}<th scope="col">Analitička grupa</th>{% endif %}<th scope="col" class="numeric">Količina</th><th scope="col" class="numeric">Trošak</th>{% if show_reference %}<th scope="col">Geografski orijentir</th>{% endif %}<th scope="col">Izvor</th></tr></thead>
+    <tbody>
+    {% for record in records %}
+      <tr>
+        <th scope="row" class="mono">{{ record.id }}</th>
+        <td>{{ record.description }}</td>
+        {% if group_links %}<td><a href="{{ url_for('group_detail', group_id=record.group_id, start=record.year, end=record.year) }}">{{ record.group }}</a></td>{% endif %}
+        <td class="numeric">{{ record.waste_m3 | number }} m³</td>
+        <td class="numeric">{{ record.cost_eur | number(2) }} €</td>
+        {% if show_reference %}<td>{% if record.reference %}<a href="{{ record.reference.url }}">{{ record.reference.name }}</a><small>{{ 'Orijentir' if record.reference.status == 'orijentir' else 'Šire područje' }}</small>{% else %}Neutvrđen{% endif %}</td>{% endif %}
+        <td><a class="nowrap" href="{{ record.source.url }}">PDF · str. {{ record.source.printed_page }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro heading(title, description, kicker='') %}
+<div class="page-heading">
+  {% if kicker %}<p class="kicker">{{ kicker }}</p>{% endif %}
+  <h1>{{ title }}</h1>
+  <p class="intro">{{ description }}</p>
+</div>
+{% endmacro %}
+
+{% macro metrics_summary(totals, labels, items) %}
+<dl class="metric-strip">
+  {% for key in items %}
+  <div class="metric"><dt>{{ labels[key][0] }}</dt><dd>{{ totals[key] | number(2 if key in ('cost_eur','cost_per_m3') else 0) }}{% if labels[key][1] %} <span>{{ labels[key][1] }}</span>{% endif %}</dd></div>
+  {% endfor %}
+</dl>
+{% endmacro %}

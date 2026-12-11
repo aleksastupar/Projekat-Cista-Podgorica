@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Greška {{ code }} · Čista Podgorica{% endblock %}
+{% block content %}
+<div class="shell page">
+  <p class="kicker">GREŠKA {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <a class="button primary" href="{{ url_for('home') }}">Povratak na početnu</a>
+</div>
+{% endblock %}

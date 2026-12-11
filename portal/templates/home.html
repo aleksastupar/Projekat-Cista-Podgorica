@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-visual">
+    <img src="{{ url_for('static', filename='img/podgorica.webp') }}" alt="Panorama Podgorice sa gradskim naseljima i okolnim brdima" width="1620" height="1080" fetchpriority="high">
+  </div>
+  <div class="shell hero-inner">
+    <div class="hero-content">
+      <p class="kicker"><span class="live-dot" aria-hidden="true"></span> ISTORIJSKI PREGLED <span class="kicker-divider">/</span> {{ years | period_label }}</p>
+      <h1>Čista<br>Podgorica<span>.</span></h1>
+      <p class="hero-intro">Gdje su evidentirane sanacije neuređenih odlagališta, koliko je otpada uklonjeno i koliko su sanacije koštale.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ url_for('map_page') }}">Istraži mapu <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="{{ url_for('hotspots') }}">Pogledaj žarišta <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Podgorica,_panorama.jpg">Panorama Podgorice <span>·</span> A81t (CC BY-SA 4.0)</a>
+  </div>
+</section>
+<div class="shell home-content">
+  <section class="home-numbers" aria-labelledby="overview-title">
+    <h2 id="overview-title" class="sr-only">Pregled podataka</h2>
+    <dl class="metric-strip">
+      <div class="metric"><dt>Evidentirane sanacije</dt><dd>{{ stats.totals.record_count | number }}</dd></div>
+      <div class="metric"><dt>Uklonjeni otpad</dt><dd>{{ stats.totals.waste_m3 | number }} <span>m³</span></dd></div>
+      <div class="metric"><dt>Troškovi sanacije</dt><dd>{{ stats.totals.cost_eur | number(2) }} <span>€</span></dd></div>
+      <div class="metric"><dt>Izvještajne godine</dt><dd>{{ years | period_label }}</dd></div>
+    </dl>
+    <p class="subtle totals-note">Zbir pojedinačnih zapisa iz godišnjih izvještaja Glavnog grada.</p>
+  </section>
+  <section class="section home-top">
+    <div>
+      <p class="kicker">ISTORIJSKI PRIORITET</p>
+      <h2>Područja sa najvišim indeksom</h2>
+      <p class="intro">Indeks objedinjuje uklonjenu količinu, trošak i broj godina u kojima je grupa evidentirana.</p>
+      <a href="{{ url_for('hotspots') }}" class="text-link">Otvori rangiranje <span aria-hidden="true">→</span></a>
+    </div>
+    <ol class="home-ranking">
+      {% for entry in top %}
+      <li><a href="{{ url_for('group_detail', group_id=entry.id) }}">
+        <span class="home-rank">{{ "%02d" | format(loop.index) }}</span><span class="home-rank-name">{{ entry.name }}<small>{{ entry.waste_m3 | number }} m³ · Godine evidencije: {{ entry.years_count }}</small></span>
+        <strong class="home-score {{ entry.category }}">{{ entry.score | number(2) }}</strong><span aria-hidden="true">↗</span>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="quick-links" aria-label="Dalje istraživanje">
+    <a href="{{ url_for('stats_page') }}"><strong>Uporedi izvještajne godine</strong><span>Grafikoni i godišnji zbirovi.</span><b aria-hidden="true">↗</b></a>
+    <a href="{{ url_for('records_page') }}"><strong>Pretraži evidenciju</strong><span>Pojedinačni zapisi, izvori i CSV izvoz.</span><b aria-hidden="true">↗</b></a>
+    <a href="{{ url_for('sources_page') }}"><strong>Provjeri izvorne izvještaje</strong><span>Originalne PDF tabele i metodologija.</span><b aria-hidden="true">↗</b></a>
+  </section>
+</div>
+{% endblock %}

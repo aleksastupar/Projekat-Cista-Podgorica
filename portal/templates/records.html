@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "components.html" import heading, record_table %}
+{% block title %}Podaci · Čista Podgorica{% endblock %}
+{% block content %}
+<div class="shell page">
+  {{ heading("Evidencija sanacija", "Pretražite pojedinačne zapise prema izvornom opisu, analitičkoj grupi ili identifikatoru.", "PODACI IZ IZVJEŠTAJA") }}
+  <form class="filter-bar record-filters" method="get">
+    <label for="q" class="search-wide">Pretraga<input id="q" name="q" type="search" maxlength="120" value="{{ filters.q }}" placeholder="Npr. Ćemovsko polje"></label>
+    <label for="year">Godina<select id="year" name="year"><option value="">Sve godine</option>{% for year in available %}<option value="{{ year }}"{% if filters.year == year|string %} selected{% endif %}>{{ year }}.</option>{% endfor %}</select></label>
+    <label for="group" class="group-select">Grupa<select id="group" name="group"><option value="">Sve grupe</option>{% for item in group_options %}<option value="{{ item.id }}"{% if item.id == filters.group %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+    <label for="sort">Sortiraj po<select id="sort" name="sort">{% for key, label in record_sorts.items() %}<option value="{{ key }}"{% if key == filters.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label for="order">Redosljed<select id="order" name="order"><option value="asc"{% if filters.order == 'asc' %} selected{% endif %}>Rastući</option><option value="desc"{% if filters.order == 'desc' %} selected{% endif %}>Opadajući</option></select></label>
+    <button class="button primary" type="submit">Primijeni</button>
+  </form>
+  <div class="section-line">
+    <div><h2>Rezultati pretrage</h2><p class="subtle">{{ payload.totals.record_count }} zapisa · {{ payload.years | period_label }}</p></div>
+    <div class="actions"><a class="text-link" href="{{ url_for('records_page') }}">Poništi filtere</a><a class="button secondary" href="{{ download }}">Preuzmi CSV <span aria-hidden="true">↓</span></a></div>
+  </div>
+  {% if payload.records %}{{ record_table(payload.records) }}{% else %}
+  <p class="empty">Nema zapisa koji odgovaraju izabranim filterima. Promijenite pojam, godinu ili grupu.</p>
+  {% endif %}
+</div>
+{% endblock %}

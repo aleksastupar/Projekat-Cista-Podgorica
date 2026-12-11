@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "components.html" import period_fields, badge, heading %}
+{% block title %}Žarišta · Čista Podgorica{% endblock %}
+{% block content %}
+<div class="shell page">
+  {{ heading("Istorijska žarišta", "Rangiranje područja prema količini uklonjenog otpada, troškovima i broju godina u kojima su evidentirane sanacije.", "ISTORIJSKI PRIORITET") }}
+  <form class="filter-bar" method="get">
+    {{ period_fields(available, payload.years) }}
+    <label for="category">Prioritet<select id="category" name="category"><option value="">Sve kategorije</option>{% for key, label in category_labels.items() %}<option value="{{ key }}"{% if priority == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label for="sort">Rangiraj prema<select id="sort" name="sort">{% for key, label in rank_sorts.items() %}<option value="{{ key }}"{% if sort == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label for="q" class="search-wide">Pretraga grupe<input type="search" id="q" name="q" value="{{ query }}" placeholder="Naziv područja" maxlength="120"></label>
+    <button class="button primary" type="submit">Primijeni</button>
+  </form>
+  <div class="section-line">
+    <div><h2>Rangiranje grupa</h2><p class="subtle">{{ payload.groups | length }} prikazanih grupa · {{ payload.years | period_label }}</p></div>
+    <a class="button secondary" href="{{ url_for('map_page', **period_args(payload.years)) }}">Isti period na mapi <span aria-hidden="true">↗</span></a>
+  </div>
+  <aside class="note-box">
+    <p>{% if payload.years | length == 1 %}Poređenje unutar jedne godine. Međugodišnje ponavljanje se ne može mjeriti u ovom izboru.{% else %}Oznaka „Evidentirano u više godina” znači da grupa ima zapise iz najmanje dvije izvještajne godine.{% endif %}</p>
+    <p class="subtle">Indeks opisuje istorijsko opterećenje evidentiranim sanacijama. Normalizacija se mijenja sa periodom. <a href="{{ url_for('sources_page') }}#indeks">Kako se računa indeks?</a></p>
+  </aside>
+  {% if payload.groups %}
+  <div class="table-scroll ranking-table" role="region" aria-label="Rangiranje žarišta" tabindex="0">
+    <table>
+      <caption class="sr-only">Analitičke grupe prema izabranom rangiranju</caption>
+      <thead><tr><th scope="col">Rang</th><th scope="col">Analitička grupa</th><th scope="col">Prioritet</th><th scope="col" class="numeric">Indeks</th><th scope="col">Godine sa zapisima</th><th scope="col" class="numeric">Zapisi</th><th scope="col" class="numeric">Količina</th><th scope="col" class="numeric">Trošak</th></tr></thead>
+      <tbody>
+      {% for entry in payload.groups %}
+      <tr>
+        <td class="mono">{{ entry.rank or '—' }}</td>
+        <th scope="row"><a href="{{ url_for('group_detail', group_id=entry.id, **period_args(payload.years)) }}">{{ entry.name }}</a>{% if not entry.reference %}<small>Bez utvrđenog orijentira</small>{% endif %}</th>
+        <td>{{ badge(entry.category, category_labels) }}</td>
+        <td class="numeric score {{ entry.category }}">{{ entry.score | number(2) }}</td>
+        <td>{{ entry.years | join(', ') }}{% if entry.recurring %}<small>Evidentirano u više godina</small>{% endif %}</td>
+        <td class="numeric">{{ entry.record_count }}</td><td class="numeric">{{ entry.waste_m3 | number }} m³</td><td class="numeric">{{ entry.cost_eur | number(2) }} €</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">Nema grupa koje odgovaraju izabranim filterima.</p>{% endif %}
+</div>
+{% endblock %}
